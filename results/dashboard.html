@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5G network prediction | Results</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f2f5f8;color:#203449;font:15px/1.55 system-ui,sans-serif} main{max-width:1120px;margin:auto;padding:36px 22px 60px} header{border-bottom:1px solid #d5dee7;padding-bottom:24px;margin-bottom:24px} h1{font-size:clamp(29px,4vw,42px);line-height:1.13;letter-spacing:-.035em;margin:10px 0} h2{font-size:21px;margin:0 0 12px} p{margin:7px 0 15px} .eyebrow{font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:700;color:#276b89} .muted{color:#526579} .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0} .kpi,.panel{background:white;border:1px solid #d9e2ea;border-radius:12px;padding:20px} .kpi strong{display:block;font-size:30px;font-weight:650;font-variant-numeric:tabular-nums} .panel{margin:14px 0} .scroll{overflow-x:auto} table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums} th,td{padding:11px 9px;border-bottom:1px solid #e1e7ee;text-align:right;white-space:nowrap} th:first-child{text-align:left} thead{font-size:12px;color:#526579} img{width:100%;height:auto;display:block;margin:10px auto} label{display:block;font-weight:650} input{width:100%;accent-color:#2879ad;margin:12px 0} button{border:1px solid #b2c2d1;background:white;color:#203449;border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit} button:focus-visible,input:focus-visible{outline:3px solid #2879ad;outline-offset:3px} .status{padding:10px 13px;border-radius:8px;background:#eef5fa} .status.over{background:#fff0df} footer{color:#526579;font-size:13px} @media(max-width:650px){.cards{grid-template-columns:1fr} main{padding:20px 14px}.panel{padding:15px}}
+</style></head>
+<body><main><header><div class="eyebrow">Offline experiment · Recorded network measurements</div>
+<h1>5G network mode prediction</h1><p class="muted">Estimate whether a device currently reporting 5G will report another mode five seconds later.</p>
+<p>Stricter model cutoff <b>0.650</b> • Test points <b>1,408</b> • Average precision <b>0.129</b></p></header>
+<div class="cards">
+<div class="kpi"><span class="muted">Correct alerts · test</span><strong>31</strong></div>
+<div class="kpi"><span class="muted">False alerts · test</span><strong>267</strong></div>
+<div class="kpi"><span class="muted">Recall · test</span><strong>57.4%</strong></div></div>
+<section class="panel"><h2>Five policies on the later drives</h2><p class="muted">The cards show the stricter model. The original model uses 0.625. The joint rule requires RSRP ≤ -80 dBm and RSRQ ≤ -16 dB. All five policies use the same test timestamps.</p>
+<p>The stricter cutoff removes 44 false alerts and loses 3 correct alerts relative to the original model. This follow-up uses previously reviewed recordings. A new dataset is needed to confirm the result.</p>
+<div class="scroll"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Correct warnings</th>
+      <th>False warnings</th>
+      <th>Missed changes</th>
+      <th>Precision (%)</th>
+      <th>Recall (%)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>No alerts</th>
+      <td>0</td>
+      <td>0</td>
+      <td>54</td>
+      <td>n/a</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>Signal rule</th>
+      <td>30</td>
+      <td>287</td>
+      <td>24</td>
+      <td>9.5</td>
+      <td>55.6</td>
+    </tr>
+    <tr>
+      <th>Logistic model</th>
+      <td>34</td>
+      <td>311</td>
+      <td>20</td>
+      <td>9.9</td>
+      <td>63.0</td>
+    </tr>
+    <tr>
+      <th>Joint rule</th>
+      <td>17</td>
+      <td>144</td>
+      <td>37</td>
+      <td>10.6</td>
+      <td>31.5</td>
+    </tr>
+    <tr>
+      <th>Stricter model</th>
+      <td>31</td>
+      <td>267</td>
+      <td>23</td>
+      <td>10.4</td>
+      <td>57.4</td>
+    </tr>
+  </tbody>
+</table></div><img src="comparison.png" alt="Correct warnings, missed changes and false alarms for all five policies"></section>
+<section class="panel"><h2>Validation threshold explorer</h2><p>Move the cutoff to see the trade-off on validation drives only. Higher cutoffs send fewer warnings. The original validation false-alert budget is 304.</p>
+<label for="cutoff">Risk cutoff <output id="cutoffLabel">0.650</output></label>
+<input id="cutoff" aria-label="Validation risk cutoff" type="range" min="0" max="38" value="24" step="1">
+<div class="cards"><div class="kpi"><span class="muted">Correct alerts</span><strong id="hits"></strong></div>
+<div class="kpi"><span class="muted">False alerts</span><strong id="false"></strong></div>
+<div class="kpi"><span class="muted">Precision / recall</span><strong id="pr" style="font-size:23px"></strong></div></div>
+<p class="status" id="budgetStatus" aria-live="polite"></p><button id="reset">Restore selected cutoff</button></section>
+<section class="panel"><h2>Stricter model on one test drive</h2><p class="muted">Earliest test drive with both correct and false warnings, if available. The score is a relative warning score; it is not a calibrated probability or live radio measurement.</p>
+<img src="drive_replay.png" alt="Risk score over a test drive with correct warnings, false alarms, missed positives and fixed cutoff"><p>Recording: B_2020.02.14_07.29.00</p></section>
+<section class="panel"><h2>Data split</h2><div class="scroll"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>drives_with_points</th>
+      <th>points</th>
+      <th>positive_points</th>
+    </tr>
+    <tr>
+      <th>subset</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Training</th>
+      <td>8</td>
+      <td>6973</td>
+      <td>267</td>
+    </tr>
+    <tr>
+      <th>Validation</th>
+      <td>2</td>
+      <td>2127</td>
+      <td>55</td>
+    </tr>
+    <tr>
+      <th>Test</th>
+      <td>5</td>
+      <td>1408</td>
+      <td>54</td>
+    </tr>
+  </tbody>
+</table></div>
+<p class="muted">Each point is a 5G observation with a known mode five seconds later. Nearby points may describe one transition. The archive is from 2019–2020; new recordings are needed for a fully blind evaluation.</p></section>
+<footer>Source: University College Cork, <a href="https://github.com/uccmisl/5Gdataset">5G measurement dataset</a>. Data from an Irish operator, independent of Ericsson. This is a retrospective case study, not a deployed monitoring or handover system.</footer></main>
+<script>
+const data=[{"cutoff": 0.05, "hits": 55, "false_alarms": 2072, "missed": 0, "true_negatives": 0, "accuracy_pct": 2.5858015985, "precision_pct": 2.5858015985, "recall_pct": 100.0}, {"cutoff": 0.075, "hits": 55, "false_alarms": 2072, "missed": 0, "true_negatives": 0, "accuracy_pct": 2.5858015985, "precision_pct": 2.5858015985, "recall_pct": 100.0}, {"cutoff": 0.1, "hits": 55, "false_alarms": 2069, "missed": 0, "true_negatives": 3, "accuracy_pct": 2.726845322, "precision_pct": 2.5894538606, "recall_pct": 100.0}, {"cutoff": 0.125, "hits": 55, "false_alarms": 2063, "missed": 0, "true_negatives": 9, "accuracy_pct": 3.0089327692, "precision_pct": 2.596789424, "recall_pct": 100.0}, {"cutoff": 0.15, "hits": 55, "false_alarms": 2029, "missed": 0, "true_negatives": 43, "accuracy_pct": 4.6074283028, "precision_pct": 2.6391554702, "recall_pct": 100.0}, {"cutoff": 0.175, "hits": 55, "false_alarms": 1994, "missed": 0, "true_negatives": 78, "accuracy_pct": 6.2529384109, "precision_pct": 2.6842362128, "recall_pct": 100.0}, {"cutoff": 0.2, "hits": 55, "false_alarms": 1971, "missed": 0, "true_negatives": 101, "accuracy_pct": 7.3342736248, "precision_pct": 2.7147087858, "recall_pct": 100.0}, {"cutoff": 0.225, "hits": 55, "false_alarms": 1937, "missed": 0, "true_negatives": 135, "accuracy_pct": 8.9327691584, "precision_pct": 2.7610441767, "recall_pct": 100.0}, {"cutoff": 0.25, "hits": 55, "false_alarms": 1878, "missed": 0, "true_negatives": 194, "accuracy_pct": 11.706629055, "precision_pct": 2.8453181583, "recall_pct": 100.0}, {"cutoff": 0.275, "hits": 55, "false_alarms": 1834, "missed": 0, "true_negatives": 238, "accuracy_pct": 13.7752703338, "precision_pct": 2.9115934357, "recall_pct": 100.0}, {"cutoff": 0.3, "hits": 52, "false_alarms": 1735, "missed": 3, "true_negatives": 337, "accuracy_pct": 18.2886694875, "precision_pct": 2.9099048685, "recall_pct": 94.5454545455}, {"cutoff": 0.325, "hits": 52, "false_alarms": 1683, "missed": 3, "true_negatives": 389, "accuracy_pct": 20.7334273625, "precision_pct": 2.9971181556, "recall_pct": 94.5454545455}, {"cutoff": 0.35, "hits": 52, "false_alarms": 1599, "missed": 3, "true_negatives": 473, "accuracy_pct": 24.682651622, "precision_pct": 3.1496062992, "recall_pct": 94.5454545455}, {"cutoff": 0.375, "hits": 51, "false_alarms": 1481, "missed": 4, "true_negatives": 591, "accuracy_pct": 30.1833568406, "precision_pct": 3.3289817232, "recall_pct": 92.7272727273}, {"cutoff": 0.4, "hits": 51, "false_alarms": 1403, "missed": 4, "true_negatives": 669, "accuracy_pct": 33.850493653, "precision_pct": 3.507565337, "recall_pct": 92.7272727273}, {"cutoff": 0.425, "hits": 49, "false_alarms": 1259, "missed": 6, "true_negatives": 813, "accuracy_pct": 40.5265632346, "precision_pct": 3.74617737, "recall_pct": 89.0909090909}, {"cutoff": 0.45, "hits": 49, "false_alarms": 1033, "missed": 6, "true_negatives": 1039, "accuracy_pct": 51.1518570757, "precision_pct": 4.528650647, "recall_pct": 89.0909090909}, {"cutoff": 0.475, "hits": 47, "false_alarms": 861, "missed": 8, "true_negatives": 1211, "accuracy_pct": 59.1443347438, "precision_pct": 5.1762114537, "recall_pct": 85.4545454545}, {"cutoff": 0.5, "hits": 47, "false_alarms": 749, "missed": 8, "true_negatives": 1323, "accuracy_pct": 64.4099670898, "precision_pct": 5.9045226131, "recall_pct": 85.4545454545}, {"cutoff": 0.525, "hits": 45, "false_alarms": 629, "missed": 10, "true_negatives": 1443, "accuracy_pct": 69.9576868829, "precision_pct": 6.6765578635, "recall_pct": 81.8181818182}, {"cutoff": 0.55, "hits": 43, "false_alarms": 498, "missed": 12, "true_negatives": 1574, "accuracy_pct": 76.0225669958, "precision_pct": 7.9482439926, "recall_pct": 78.1818181818}, {"cutoff": 0.575, "hits": 40, "false_alarms": 431, "missed": 15, "true_negatives": 1641, "accuracy_pct": 79.0314997649, "precision_pct": 8.4925690021, "recall_pct": 72.7272727273}, {"cutoff": 0.6, "hits": 34, "false_alarms": 345, "missed": 21, "true_negatives": 1727, "accuracy_pct": 82.7926657264, "precision_pct": 8.9709762533, "recall_pct": 61.8181818182}, {"cutoff": 0.625, "hits": 28, "false_alarms": 295, "missed": 27, "true_negatives": 1777, "accuracy_pct": 84.8613070052, "precision_pct": 8.6687306502, "recall_pct": 50.9090909091}, {"cutoff": 0.65, "hits": 27, "false_alarms": 250, "missed": 28, "true_negatives": 1822, "accuracy_pct": 86.929948284, "precision_pct": 9.7472924188, "recall_pct": 49.0909090909}, {"cutoff": 0.675, "hits": 24, "false_alarms": 205, "missed": 31, "true_negatives": 1867, "accuracy_pct": 88.9045604137, "precision_pct": 10.480349345, "recall_pct": 43.6363636364}, {"cutoff": 0.7, "hits": 23, "false_alarms": 168, "missed": 32, "true_negatives": 1904, "accuracy_pct": 90.5970850964, "precision_pct": 12.0418848168, "recall_pct": 41.8181818182}, {"cutoff": 0.725, "hits": 19, "false_alarms": 145, "missed": 36, "true_negatives": 1927, "accuracy_pct": 91.4903620122, "precision_pct": 11.5853658537, "recall_pct": 34.5454545455}, {"cutoff": 0.75, "hits": 15, "false_alarms": 131, "missed": 40, "true_negatives": 1941, "accuracy_pct": 91.9605077574, "precision_pct": 10.2739726027, "recall_pct": 27.2727272727}, {"cutoff": 0.775, "hits": 10, "false_alarms": 94, "missed": 45, "true_negatives": 1978, "accuracy_pct": 93.464974142, "precision_pct": 9.6153846154, "recall_pct": 18.1818181818}, {"cutoff": 0.8, "hits": 7, "false_alarms": 30, "missed": 48, "true_negatives": 2042, "accuracy_pct": 96.3328631876, "precision_pct": 18.9189189189, "recall_pct": 12.7272727273}, {"cutoff": 0.825, "hits": 7, "false_alarms": 9, "missed": 48, "true_negatives": 2063, "accuracy_pct": 97.3201692525, "precision_pct": 43.75, "recall_pct": 12.7272727273}, {"cutoff": 0.85, "hits": 5, "false_alarms": 5, "missed": 50, "true_negatives": 2067, "accuracy_pct": 97.4141984015, "precision_pct": 50.0, "recall_pct": 9.0909090909}, {"cutoff": 0.875, "hits": 5, "false_alarms": 1, "missed": 50, "true_negatives": 2071, "accuracy_pct": 97.6022566996, "precision_pct": 83.3333333333, "recall_pct": 9.0909090909}, {"cutoff": 0.9, "hits": 1, "false_alarms": 0, "missed": 54, "true_negatives": 2072, "accuracy_pct": 97.461212976, "precision_pct": 100.0, "recall_pct": 1.8181818182}, {"cutoff": 0.925, "hits": 0, "false_alarms": 0, "missed": 55, "true_negatives": 2072, "accuracy_pct": 97.4141984015, "precision_pct": null, "recall_pct": 0.0}, {"cutoff": 0.95, "hits": 0, "false_alarms": 0, "missed": 55, "true_negatives": 2072, "accuracy_pct": 97.4141984015, "precision_pct": null, "recall_pct": 0.0}, {"cutoff": 0.975, "hits": 0, "false_alarms": 0, "missed": 55, "true_negatives": 2072, "accuracy_pct": 97.4141984015, "precision_pct": null, "recall_pct": 0.0}, {"cutoff": 1.0, "hits": 0, "false_alarms": 0, "missed": 55, "true_negatives": 2072, "accuracy_pct": 97.4141984015, "precision_pct": null, "recall_pct": 0.0}]; const base=24; const budget=304;
+const el=id=>document.getElementById(id);
+const fmt=x=>x===null?'n/a':x.toFixed(1)+'%';
+function update(){
+ const r=data[Number(el('cutoff').value)];
+ el('cutoffLabel').textContent=r.cutoff.toFixed(3);
+ el('hits').textContent=r.hits;
+ el('false').textContent=r.false_alarms;
+ el('pr').textContent=fmt(r.precision_pct)+' / '+fmt(r.recall_pct);
+ const box=el('budgetStatus'), over=r.false_alarms>budget;
+ box.textContent=over?'Above the validation false-alert budget.':'Within the validation false-alert budget.';
+ box.classList.toggle('over',over);
+}
+el('cutoff').addEventListener('input',update);
+el('reset').addEventListener('click',()=>{el('cutoff').value=base;update();});
+update();
+</script></body></html>

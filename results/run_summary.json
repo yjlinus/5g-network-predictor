@@ -1,0 +1,19 @@
+{
+  "policy": {
+    "power": -80,
+    "quality": -16,
+    "cutoff": 0.625,
+    "strict": 0.65,
+    "min_hits": 26,
+    "budget": 304
+  },
+  "validation_budget": 304,
+  "test_average_precision": 0.129023813867088,
+  "replay_drive": "B_2020.02.14_07.29.00",
+  "replay_counts": {
+    "hits": 11,
+    "false_alarms": 45,
+    "missed": 15,
+    "true_negatives": 498
+  }
+}
